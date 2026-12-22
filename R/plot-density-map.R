@@ -54,7 +54,9 @@ EUR_res20 <- gisco_RG |>
 # draw hexagon for key shape in legend
 draw_key_hex <- function(data, params, size) {
   # make fill inherit color if NA
-  if (is.na(data$fill)) data$fill <- data$col
+  if (is.na(data$fill)) {
+    data$fill <- data$col
+  }
 
   # hexagon vertex coordinates
   v <- list(
@@ -118,18 +120,29 @@ ggplot() +
   ) +
   # highlight MAX
   geom_sf(
-    data = ddd |> mutate(MAX = max(occupancy)) |> filter(occupancy == MAX),
+    data = ddd |>
+      filter(occupancy == MAX) |>
+      mutate(label = sprintf("%.1f (max)", occupancy)),
+    aes(colour = label),
     fill = "black",
     alpha = 0.8,
     key_glyph = draw_key_hex
+  ) +
+  # separate legend entry (black hex) for the MAX cell
+  scale_colour_manual(
+    values = "black",
+    guide = guide_legend(
+      title = NULL,
+      order = 2,
+      override.aes = list(size = 3.0, fill = "black")
+    )
   ) +
   geom_sf(data = EUR_res20, fill = NA, linewidth = 0.45, colour = "white") +
   # annotate() +
   theme_minimal() +
   coord_sf(crs = "ESRI:102013", datum = NA) +
   labs(
-    caption = "Data: Network Manager, EUROCONTROL",
-    NULL
+    caption = "Data: Network Manager, EUROCONTROL"
   ) +
   theme(
     plot.title = element_text(
@@ -150,11 +163,13 @@ ggplot() +
       margin = margin(t = -5, r = 10, b = 0, l = 0, unit = "mm")
     ),
     legend.position = c(0.18, 0.8),
+    legend.box.just = "left",
+    legend.spacing.y = unit(0, "mm"),
     legend.title = element_text(size = 24),
     legend.text = element_text(size = 24),
     NULL
   ) +
-  guides(fill = guide_legend(override.aes = list(size = 3.0)))
+  guides(fill = guide_legend(order = 1, override.aes = list(size = 3.0)))
 
 ggsave(
   # width = 80,
